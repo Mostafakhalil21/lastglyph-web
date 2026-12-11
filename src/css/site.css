@@ -1,0 +1,159 @@
+/* Last Glyph website (chosen look: B, "Warp run").
+   VOICE loud and fast like the game's own banners, but tidy
+   IDEA a game launch site: a 3D scene behind glass panels that rise as you scroll
+   PICTURE the game's Blender ships flying in WebGL, full screen, behind everything
+   COLOUR deep space ground, white ink, the game's neon pink plus one per-mockup accent
+   TYPE Exo 2 black italic like the LAST GLYPH logo, Inter for reading
+   LAYOUT fixed 3D canvas, sticky glass nav, hero, features, trailer phone, patch notes, devlog, footer */
+:root{color-scheme:dark;--bg:#05040d;--ink:#f6f4ff;--soft:rgba(246,244,255,.74);--faint:rgba(246,244,255,.46);
+  --glass:rgba(14,12,34,.55);--edge:rgba(255,255,255,.13);--pink:#ff4fd8;--accent:#43e8ff;--accent2:#ff4fd8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.disp{font-family:"Exo 2",Inter,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.01em;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,5vw,52px);text-wrap:balance}
+h3{font-size:22px}
+p{margin:0}
+a{color:inherit}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;padding:12px max(4vw,14px);background:linear-gradient(rgba(5,4,13,.82),rgba(5,4,13,.35));backdrop-filter:blur(12px);border-bottom:1px solid var(--edge)}
+.nav .wrap{display:flex;align-items:center;gap:clamp(10px,2vw,26px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 italic 20px "Exo 2",sans-serif;white-space:nowrap}
+.brand img{width:38px;height:38px;border-radius:10px}
+.links{display:flex;gap:22px;margin-left:auto}
+.links a{text-decoration:none;color:var(--soft);font-weight:600;font-size:15px}
+.links a:hover{color:var(--ink)}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--edge);background:rgba(88,101,242,.16);color:#fff;flex:none}
+.icon-btn:hover{background:#5865f2}
+.icon-btn svg{width:24px;height:24px;fill:currentColor}
+.play{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:#05040d;font-weight:700;text-decoration:none;white-space:nowrap}
+.play svg{width:20px;height:20px}
+.play small{display:block;font-size:10px;font-weight:600;line-height:1;opacity:.7}
+.play b{display:block;font-size:15px;line-height:1.1}
+.ghost{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+.ghost:hover{background:rgba(255,255,255,.12)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+
+/* hero */
+.hero{min-height:calc(100svh - 70px);display:grid;align-content:end;padding-bottom:clamp(36px,7vh,80px);background:linear-gradient(90deg,rgba(5,4,13,.78),rgba(5,4,13,.35) 45%,rgba(5,4,13,0) 70%)}
+@media(max-width:700px){.hero{align-content:start;padding-top:5vh;background:linear-gradient(180deg,rgba(5,4,13,.85),rgba(5,4,13,.45) 55%,rgba(5,4,13,0) 75%)}.hero .logo{width:66vw}.hero .tag{font-size:17px;margin:12px 0 18px}.hero .scrollhint{display:none}}
+.hero .logo{width:min(560px,82vw);height:auto;filter:drop-shadow(0 0 26px rgba(255,79,216,.45))}
+.tag{font-size:clamp(18px,2.2vw,22px);color:var(--soft);max-width:34ch;margin:16px 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero>.wrap{width:100%}
+.scrollhint{margin-top:34px;color:var(--faint);font-size:13px;display:flex;align-items:center;gap:10px}
+.scrollhint i{width:22px;height:34px;border:2px solid var(--faint);border-radius:12px;position:relative}
+.scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--ink);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0}}
+
+/* panels */
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:24px;padding:clamp(20px,3vw,36px);backdrop-filter:blur(14px)}
+.anim .rise{opacity:0;transform:translateY(40px) scale(.98);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.anim .rise.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rise{opacity:1;transform:none;transition:none}.scrollhint i::after{animation:none}}
+.spacer{height:70vh}
+@media(min-width:1000px){.side{max-width:600px}.side .feats{grid-template-columns:minmax(0,1fr)}}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.feat{padding:18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--edge)}
+.feat b{display:block;font:900 italic 34px/1 "Exo 2",sans-serif;color:var(--accent)}
+.feat span{color:var(--soft);font-size:15px}
+.lead{color:var(--soft);font-size:18px;max-width:58ch;margin-top:14px}
+
+/* trailer: a phone-shaped player */
+.trailer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:clamp(24px,5vw,64px);align-items:center}
+.phone{position:relative;aspect-ratio:9/16;border-radius:34px;padding:10px;background:linear-gradient(160deg,#2a2846,#0c0b1c);border:1px solid var(--edge);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(255,79,216,.18)}
+.phone img{width:100%;height:100%;object-fit:cover;border-radius:26px;display:block}
+.phone .bigplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 12px rgba(255,255,255,.14)}
+.phone .bigplay svg{width:34px;height:34px;margin-left:6px;fill:#05040d}
+.vbar{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--faint);margin-top:12px}
+
+/* patch notes */
+.patch{display:grid;gap:10px;margin-top:18px}
+.ver{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:6px}
+.ver b{font:900 italic 26px "Exo 2",sans-serif}
+.ver span{color:var(--faint);font-size:14px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--edge)}
+.pill{font:800 12px/1 Inter,sans-serif;letter-spacing:.02em;padding:6px 0;border-radius:8px;text-align:center}
+.p-new{background:#43e8ff;color:#04121a}.p-buff{background:#62f29a;color:#04160b}.p-nerf{background:#ff8a3d;color:#1d0a00}
+.p-gone{background:#ff4f6a;color:#1d0006}.p-fix{background:rgba(255,255,255,.85);color:#05040d}
+
+/* devlog */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.post{border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(12px);text-decoration:none;display:flex;flex-direction:column}
+.post img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.post div{padding:16px}
+.post span{font-size:13px;color:var(--faint)}
+.post h3{margin-top:6px;font-size:21px}
+
+footer{border-top:1px solid var(--edge);background:rgba(5,4,13,.85)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;color:var(--faint);font-size:14px}
+footer a{color:var(--soft)}
+.loading{position:fixed;inset:auto 0 0 0;height:3px;z-index:9;background:var(--accent);transform-origin:left;transition:transform .3s,opacity .6s}
+
+@media(max-width:860px){.links{display:none}.nav .icon-btn{margin-left:auto}.feats,.posts{grid-template-columns:minmax(0,1fr)}.trailer{grid-template-columns:minmax(0,1fr)}.phone{max-width:300px;margin:0 auto;width:100%}}
+@media(max-width:600px){.brand span{display:none}.play small{display:none}.row{grid-template-columns:76px minmax(0,1fr)}.nav .wrap{gap:10px}}
+
+/* trailer player */
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:26px;display:block;background:#000}
+.phone.playing .bigplay{opacity:0;pointer-events:none}
+.bigplay{transition:opacity .25s}
+.vbar a.ghost{text-decoration:none}
+
+/* latest patch on the home page, and the patch notes page */
+.more{display:inline-flex;margin-top:18px;color:var(--accent);font-weight:700;text-decoration:none}
+.more:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--soft);font:700 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#05040d;border-color:var(--ink)}
+.versions{display:grid;gap:18px;margin-top:26px}
+.versions .panel{scroll-margin-top:90px}
+.ver h3{font-size:30px}
+.ver a{color:var(--faint);text-decoration:none;font-size:14px}
+.empty{color:var(--faint);display:none}
+.p-change{background:#b98bff;color:#0f0420}
+
+/* page heads for inner pages */
+.pagehead{padding-top:clamp(40px,8vw,96px)}
+.pagehead h1{font-size:clamp(40px,7vw,72px)}
+.pagehead p{color:var(--soft);font-size:18px;max-width:56ch;margin-top:12px}
+.crumb{display:inline-flex;gap:8px;color:var(--faint);text-decoration:none;font-weight:600;margin-bottom:14px}
+.crumb:hover{color:var(--ink)}
+
+/* devlog article */
+.article{max-width:760px;margin:0 auto}
+.article .cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:22px;border:1px solid var(--edge);display:block;margin:22px 0 8px}
+.article .meta{color:var(--faint);font-size:14px}
+.prose{font-size:18px;line-height:1.75;color:var(--soft)}
+.prose h2{font-size:30px;color:var(--ink);margin:36px 0 10px}
+.prose h3{font-size:22px;color:var(--ink);margin:28px 0 8px}
+.prose p{margin:0 0 18px}
+.prose ul{padding-left:22px;margin:0 0 18px}
+.prose li{margin:6px 0}
+.prose strong{color:var(--ink)}
+.prose a{color:var(--accent)}
+.prose img{max-width:100%;border-radius:16px;border:1px solid var(--edge)}
+.prose blockquote{margin:0 0 18px;padding:4px 0 4px 18px;border-left:3px solid var(--accent2);color:var(--ink)}
+.prose code{font:15px ui-monospace,Consolas,monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+.pager{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:34px}
+
+/* discord band */
+.community{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}
+.discord-btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:14px;background:#5865f2;color:#fff;font-weight:800;text-decoration:none;font-size:17px}
+.discord-btn svg{width:26px;height:26px;fill:#fff}
+.discord-btn[aria-disabled=true]{background:rgba(88,101,242,.3);color:var(--soft);cursor:default}
+@media(max-width:700px){.community{grid-template-columns:minmax(0,1fr)}}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--ink);color:#05040d;padding:10px 14px;border-radius:10px}
+.skip:focus{left:12px}
+
+h1:has(.logo){margin:0;line-height:0}
+
+/* no WebGL: a still sky instead of the 3D scene */
+.no3d #bg{display:none}
+.no3d body{background:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 62%,#fff7,transparent),radial-gradient(1px 1px at 88% 48%,#fff8,transparent),radial-gradient(1px 1px at 55% 30%,#fff6,transparent),radial-gradient(1.5px 1.5px at 6% 82%,#fff7,transparent),radial-gradient(1px 1px at 67% 88%,#fff7,transparent),radial-gradient(1px 1px at 44% 8%,#fff8,transparent),radial-gradient(60% 45% at 80% 100%,rgba(255,79,216,.28),transparent 70%),radial-gradient(50% 40% at 10% 0%,rgba(67,232,255,.14),transparent 70%),#05040d;background-attachment:fixed}

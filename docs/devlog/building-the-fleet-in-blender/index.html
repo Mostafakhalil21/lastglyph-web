@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building the enemy fleet in Blender · Last Glyph devlog</title>
+<meta name="description" content="The enemy ships and the mothership aren&#x27;t drawn by hand. They&#x27;re built in Blender from simple shapes, and the same models fly on this website.">
+<link rel="canonical" href="https://lastglyph.com/devlog/building-the-fleet-in-blender/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Last Glyph">
+<meta property="og:title" content="Building the enemy fleet in Blender · Last Glyph devlog">
+<meta property="og:description" content="The enemy ships and the mothership aren&#x27;t drawn by hand. They&#x27;re built in Blender from simple shapes, and the same models fly on this website.">
+<meta property="og:url" content="https://lastglyph.com/devlog/building-the-fleet-in-blender/">
+<meta property="og:image" content="https://lastglyph.com/img/shot2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05040d">
+<link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800;1,900&family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../../css/site.css">
+<script defer src="../../js/site.js"></script>
+<script defer src="../../js/warp.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg" data-mode="ambient" aria-hidden="true"></canvas>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../img/icon.png" alt="" width="38" height="38"><span>Last Glyph</span></a>
+  <nav class="links" aria-label="Sections"><a href="../../#game">Game</a><a href="../../#trailer">Trailer</a><a href="../../patch-notes/">Patch notes</a><a href="../../devlog/">Devlog</a></nav>
+  <a class="icon-btn" href="../../#community" aria-label="Discord, coming soon" title="Discord: coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+  <a class="play" href="https://play.google.com/store/apps/details?id=com.primesoftwarestudio.lastglyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.2 12l-9.6 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3z"/><path fill="#00f076" d="m16.6 8.6-3.4 3.4-9.6-9.7c.4-.3 1-.4 1.6-.1z"/><path fill="#ff3a44" d="m16.6 15.4-11.4 6.4c-.6.3-1.2.2-1.6-.1l9.6-9.7z"/><path fill="#ffd500" d="m20.3 10.6-3.7-2-3.4 3.4 3.4 3.4 3.7-2.1c1-.6 1-2.1 0-2.7z"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+</div></header>
+<main id="main">
+<section class="band pagehead"><div class="wrap"><article class="article panel">
+  <a class="crumb" href="../">&larr; Devlog</a>
+  <h1>Building the enemy fleet in Blender</h1>
+  <p class="meta">11 December 2026 · Art</p>
+  <img class="cover" src="../../img/shot2.jpg" alt="">
+  <div class="prose"><p>The enemy ships in Last Glyph, the mothership and the fighters all start as a few flat outlines. A script in Blender turns each outline into an armour plate, stacks the plates, adds engines, a cockpit and neon trim, and renders the result as the sprite you see in the game.</p>
+<h2>Plates, trim and glow</h2>
+<p>A ship is built in layers: a dark frame underneath, armour plates on top, a crystal cockpit, and thin neon lines along the edges. The neon parts get their own glow pass, which is why the fleet shines against the dark galaxies.</p>
+<h2>The same ships, in 3D</h2>
+<p>Because these ships are real 3D models, they don't have to stay flat. The fighter and the enemies flying at the top of this site are the very same models, exported from Blender and drawn live in your browser.</p></div>
+  <nav class="pager" aria-label="More posts"><span></span><a class="ghost" href="../welcome-to-last-glyph/">Welcome to Last Glyph &rarr;</a></nav>
+</article></div></section>
+</main>
+<footer class="band"><div class="wrap">
+  <span>&copy; 2026 Prime Software Studio</span>
+  <a href="../../patch-notes/">Patch notes</a><a href="../../devlog/">Devlog</a>
+  <a href="https://legal.lastglyph.com/privacy/">Privacy</a><a href="https://legal.lastglyph.com/terms/">Terms</a><a href="https://legal.lastglyph.com/support/">Support</a>
+  <a href="https://legal.lastglyph.com/delete-account/">Delete your account</a>
+  <span>support@lastglyph.com</span>
+</div></footer>
+</body>
+</html>

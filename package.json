@@ -1,0 +1,9 @@
+{
+  "name": "lastglyph-site",
+  "private": true,
+  "description": "The Last Glyph website. Build: npm install, then python tools/build.py",
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}

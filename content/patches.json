@@ -1,0 +1,20 @@
+[
+  {"version": "1.0.3", "date": "2026-12-11", "title": "Instant gems", "notes": [
+    {"tag": "new", "text": "Gems you buy show up the moment Google Play confirms the purchase."},
+    {"tag": "new", "text": "The Shop says \"Waiting for Google Play\" while a purchase goes through."}
+  ]},
+  {"version": "1.0.2", "date": "2026-12-11", "title": "The gem shop", "notes": [
+    {"tag": "new", "text": "Gem packs in the Shop, bought on Google Play."},
+    {"tag": "new", "text": "Gem ships: LAVA, CRYSTAL, ABYSS and THUNDER for 500 gems, and SERAPH for 1,000 for a limited time."},
+    {"tag": "new", "text": "Gems and gem ships are kept with your account, on every phone you log in on."}
+  ]},
+  {"version": "1.0.1", "date": "2026-12-11", "title": "A new icon", "notes": [
+    {"tag": "change", "text": "A new app icon, made from the game's own hero fighter."}
+  ]},
+  {"version": "1.0.0", "date": "2026-12-11", "title": "The first closed test", "notes": [
+    {"tag": "new", "text": "20 galaxies, each with its own words and music."},
+    {"tag": "new", "text": "27 upgrade cards to pick between waves."},
+    {"tag": "new", "text": "The Nova, Thunder, Black hole, Wingman and Rewind attacks."},
+    {"tag": "new", "text": "Accounts with email login, and the global leaderboard."}
+  ]}
+]
