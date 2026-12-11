@@ -8,6 +8,33 @@
     document.querySelectorAll('.rise').forEach(el => io.observe(el));
   }
 
+  // "COMING SOON" types itself like a word in the game, holds, glitches out and types again
+  const soon = document.querySelector('.soon-txt');
+  if (soon && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const word = soon.textContent, wait = ms => new Promise(r => setTimeout(r, ms));
+    const line = document.createElement('span'), caret = document.createElement('b');
+    soon.classList.add('typing');  // keeps the pill the full word's width while it types
+    soon.setAttribute('role', 'img');  // read as "Coming soon", not letter by letter
+    soon.replaceChildren(line);
+    (async () => {
+      for (;;) {
+        soon.classList.remove('out');
+        line.replaceChildren(caret);
+        await wait(380);
+        for (let k = 0; k < word.length; k++) {
+          const ch = document.createElement('i');
+          ch.textContent = word[k];
+          ch.className = 'hit' + (k > word.indexOf(' ') ? ' p' : '');
+          line.insertBefore(ch, caret);
+          await wait(word[k] === ' ' ? 60 : 75 + Math.random() * 85);
+        }
+        await wait(3600);
+        soon.classList.add('out');
+        await wait(420);
+      }
+    })();
+  }
+
   // trailer: the big play button over the video
   const video = document.getElementById('video'), player = document.getElementById('player');
   if (video && player) {

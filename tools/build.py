@@ -132,7 +132,7 @@ def page(path, title, desc, body, mode="ambient", image="img/og.jpg", kind="webs
   <a class="brand" href="{root or './'}"><img src="{root}img/icon.png" alt="" width="38" height="38"><span>Last Glyph</span></a>
   <nav class="links" aria-label="Sections"><a href="{root}#game">Game</a><a href="{root}#trailer">Trailer</a><a href="{root}patch-notes/">Patch notes</a><a href="{root}devlog/">Devlog</a></nav>
   {discord_link}
-  <a class="play" href="{e(SITE['play'])}">{PLAY_SVG}<span><small>GET IT ON</small><b>Google Play</b></span></a>
+  {play_button()}
 </div></header>
 <main id="main">
 {body}
@@ -150,7 +150,7 @@ def page(path, title, desc, body, mode="ambient", image="img/og.jpg", kind="webs
 
 
 def play_button(root=""):
-    return f'<a class="play" href="{e(SITE["play"])}">{PLAY_SVG}<span><small>GET IT ON</small><b>Google Play</b></span></a>'
+    return f'<a class="play" href="{e(SITE["play"])}">{PLAY_SVG}<span><small>COMING SOON TO</small><b>Google Play</b></span></a>'
 
 
 def patch_rows(notes):
@@ -179,6 +179,7 @@ def home():
     latest = PATCHES[0]
     body = f"""<section class="band hero"><div class="wrap">
   <h1><img class="logo" src="img/logo.png" alt="Last Glyph" width="900" height="508"></h1>
+  <p class="soon"><span class="soon-dot" aria-hidden="true"></span><span class="soon-txt" data-word="COMING SOON" aria-label="Coming soon">COMING SOON</span><span class="soon-sub">to Google Play</span></p>
   <p class="tag">{e(SITE['tagline'])}</p>
   <div class="ctas">{play_button()}<a class="ghost" href="#trailer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>Watch the trailer</a></div>
   <div class="scrollhint"><i></i>Scroll to fly</div>
