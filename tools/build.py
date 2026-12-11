@@ -18,6 +18,19 @@ import subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs")
 SITE = json.load(open(os.path.join(ROOT, "content", "site.json"), encoding="utf-8"))
+
+# a short fingerprint of the CSS and JS, added as ?v= so phones fetch new files after an update
+# instead of keeping old cached ones (GitHub Pages lets browsers cache for 10 minutes)
+def _fingerprint():
+    import hashlib
+    h = hashlib.sha1()
+    for rel in ("src/css/site.css", "src/js/site.js", "js-src/common.js", "js-src/warp.js"):
+        with open(os.path.join(ROOT, rel), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:8]
+
+
+VER = _fingerprint()
 PATCHES = json.load(open(os.path.join(ROOT, "content", "patches.json"), encoding="utf-8"))
 TAGS = {"new": "NEW", "buff": "BUFF", "nerf": "NERF", "removed": "REMOVED", "fix": "FIX", "change": "CHANGE"}
 PILL = {"new": "p-new", "buff": "p-buff", "nerf": "p-nerf", "removed": "p-gone", "fix": "p-fix", "change": "p-change"}
@@ -120,9 +133,9 @@ def page(path, title, desc, body, mode="ambient", image="img/og.jpg", kind="webs
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800;1,900&family=Inter:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="{root}css/site.css">
-<script defer src="{root}js/site.js"></script>
-<script defer src="{root}js/warp.js"></script>
+<link rel="stylesheet" href="{root}css/site.css?v={VER}">
+<script defer src="{root}js/site.js?v={VER}"></script>
+<script defer src="{root}js/warp.js?v={VER}"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
