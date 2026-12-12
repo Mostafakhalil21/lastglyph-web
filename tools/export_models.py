@@ -1,8 +1,8 @@
 """Exports the game's own Blender models as GLB files for the website (three.js).
 
-    blender -b --factory-startup -P export_models.py -- <keystorm dir> <hero_fighter.py> <out dir>
+    blender -b --factory-startup -P export_models.py -- <lastglyph dir> <hero_fighter.py> <out dir>
 
-Uses keystorm/tools/blender/build_sprites.py (the game's ships, enemies and coin) and the
+Uses lastglyph/tools/blender/build_sprites.py (the game's ships, enemies and coin) and the
 store art's hero fighter. Modifiers (mirror, bevel) are applied; neon parts keep their glow
 as glTF emission.
 """
