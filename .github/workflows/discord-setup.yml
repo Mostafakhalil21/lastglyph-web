@@ -1,0 +1,31 @@
+name: Discord server setup
+
+# Run by hand from the Actions tab (or `gh workflow run`). The bot token is read from the
+# DISCORD_BOT_TOKEN repository secret; GitHub hides it in the logs.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = look only, build = create roles, channels, posts and the invite"
+        type: choice
+        options: [check, build]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-setup
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the Discord server
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/discord_setup.py "$MODE"
