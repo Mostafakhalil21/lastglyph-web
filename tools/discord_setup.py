@@ -13,8 +13,11 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 
 API = "https://discord.com/api/v10"
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "discord")  # banner images
+V2 = 1 << 15  # message flag: the message is built from layout components (panels, buttons)
 TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
 SITE = "https://lastglyph.com"
 CYAN, PINK, VIOLET = 0x43E8FF, 0xFF4FD8, 0xB28CFF
@@ -68,15 +71,28 @@ class ApiError(Exception):
     pass
 
 
-def api(method, path, body=None):
-    data = None if body is None else json.dumps(body).encode()
+def api(method, path, body=None, files=None):
+    """One Discord REST call. files: [(filename, path)] sent as attachments with body as payload_json."""
+    data, ctype = None, None
+    if files:
+        sep = "lastglyph" + uuid.uuid4().hex
+        data = (f'--{sep}\r\nContent-Disposition: form-data; name="payload_json"\r\n'
+                f'Content-Type: application/json\r\n\r\n').encode() + json.dumps(body).encode() + b"\r\n"
+        for i, (name, fpath) in enumerate(files):
+            with open(fpath, "rb") as f:
+                data += (f'--{sep}\r\nContent-Disposition: form-data; name="files[{i}]"; filename="{name}"\r\n'
+                         f'Content-Type: image/png\r\n\r\n').encode() + f.read() + b"\r\n"
+        data += f"--{sep}--\r\n".encode()
+        ctype = "multipart/form-data; boundary=" + sep
+    elif body is not None:
+        data, ctype = json.dumps(body).encode(), "application/json"
     for _ in range(8):
         req = urllib.request.Request(API + path, data=data, method=method)
         req.add_header("Authorization", "Bot " + TOKEN)
         req.add_header("User-Agent", f"DiscordBot ({SITE}, 1.0)")
         req.add_header("X-Audit-Log-Reason", "Last Glyph server setup")
-        if data is not None:
-            req.add_header("Content-Type", "application/json")
+        if ctype:
+            req.add_header("Content-Type", ctype)
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 raw = r.read()
@@ -129,52 +145,86 @@ def overwrites(kind, gid, role):
     return []
 
 
-def posts(ch):
-    """The bot's first message in each channel, as embeds. ch maps channel name -> id."""
+RULES = [("Be kind", "No hate, harassment or bullying."),
+         ("Keep it 13+", "No adult, gory or shocking content."),
+         ("No spam", "No ads or self-promotion."),
+         ("No cheats", "Found an exploit? Report it in {bugs}."),
+         ("Stay private", "Keep personal info private, yours and everyone else's."),
+         ("Right channel", "Post each topic in its own channel."),
+         ("Discord rules apply", "Follow Discord's Terms and Community Guidelines.")]
+
+
+def posts(ch, gid):
+    """The bot's first message in each channel: (message, pin it?, files). ch maps name -> id.
+    #announcements and #rules are game panels (banner, text, link buttons); the rest are cards."""
     def emb(title, text, color=CYAN, footer=None):
         e = {"title": title, "description": text, "color": color}
         if footer:
             e["footer"] = {"text": footer}
         return {"embeds": [e]}
 
+    def text(t):
+        return {"type": 10, "content": t}
+
+    def line():
+        return {"type": 14, "divider": True, "spacing": 1}
+
+    def banner(name):
+        return {"type": 12, "items": [{"media": {"url": f"attachment://{name}"}}]}
+
+    def buttons(*links):
+        return {"type": 1, "components": [{"type": 2, "style": 5, "label": label, "url": url,
+                                           "emoji": {"name": emoji}} for emoji, label, url in links]}
+
+    def panel(color, image, parts):
+        return ({"flags": V2, "allowed_mentions": {"parse": []},
+                 "attachments": [{"id": 0, "filename": image}],
+                 "components": [{"type": 17, "accent_color": color,
+                                 "components": [banner(image)] + parts}]},
+                False, [(image, os.path.join(ART, image))])
+
+    def link(name):
+        return f"https://discord.com/channels/{gid}/{ch[name]}"
+
+    bugs = f"<#{ch['bug-reports']}>"
+    rules = "\n".join(f"`{n:02d}` **{t}**\n-# {d.format(bugs=bugs)}" for n, (t, d) in enumerate(RULES, 1))
     return {
-        "announcements": (emb(
-            "Welcome to Last Glyph",
-            "Last Glyph is a space typing shooter. Type the words on the enemy ships to shoot "
-            "them down, pick upgrade cards, unleash attacks and survive twenty galaxies.\n\n"
-            "**Coming soon to Google Play.**\n\n"
-            f"🌐 Website: {SITE}\n"
-            f"📜 Please read <#{ch['rules']}> first\n"
-            f"💬 Say hi in <#{ch['general']}>\n"
-            f"🐞 Found a bug? Post it in <#{ch['bug-reports']}>"), False),
-        "rules": (emb(
-            "Server rules",
-            "**1.** Be kind. No hate, harassment or bullying.\n"
-            "**2.** Keep it safe for everyone 13+. No adult, gory or shocking content.\n"
-            "**3.** No spam, ads or self-promotion.\n"
-            "**4.** Don't share cheats or exploits. Found one? Report it in "
-            f"<#{ch['bug-reports']}>.\n"
-            "**5.** Keep personal info private, yours and everyone else's.\n"
-            "**6.** Use the right channel for each topic.\n"
-            "**7.** Follow Discord's Terms of Service and Community Guidelines.",
-            PINK, "Mods may remove posts or members that break these rules."), False),
+        "announcements": panel(CYAN, "banner_welcome.png", [
+            text("# Welcome, pilot 🚀\n"
+                 "Last Glyph is a space typing shooter. Type the words on the enemy ships to shoot "
+                 "them down, pick upgrade cards, unleash attacks and survive twenty galaxies."),
+            line(),
+            text("### 🎮 COMING SOON TO GOOGLE PLAY\n-# Join now and hear about the launch first."),
+            line(),
+            text(f"### START HERE\n📜 <#{ch['rules']}>  ·  💬 <#{ch['general']}>  ·  "
+                 f"🏆 <#{ch['high-scores']}>  ·  🐞 <#{ch['bug-reports']}>"),
+            buttons(("🌐", "Website", SITE), ("📝", "Patch notes", SITE + "/patch-notes/")),
+        ]),
+        "rules": panel(PINK, "banner_rules.png", [
+            text("## 🛡️ SERVER RULES\n-# Break them and a Mod may remove your post, or you."),
+            line(),
+            text(rules),
+            line(),
+            text("-# By chatting here you agree to these rules. Questions? Ask a Mod."),
+            buttons(("🐞", "Report a bug", link("bug-reports")), ("🌐", "Website", SITE)),
+        ]),
         "bug-reports": (emb(
             "How to report a bug",
             "Copy this, fill it in and post it here:\n"
             "```\nDevice:\nAndroid version:\nWhat happened:\nHow to make it happen again:\n```"
-            "Screenshots or a short video help a lot. Thank you!"), True),
+            "Screenshots or a short video help a lot. Thank you!"), True, None),
         "suggestions": (emb(
             "Share your ideas",
             "One idea per message, please. React 👍 to the ideas you like, "
-            "so we can see what players want most."), True),
+            "so we can see what players want most."), True, None),
         "high-scores": (emb(
             "Post your best runs",
             "Share a screenshot of your score and the galaxy you reached. "
-            "Keep it real: no edited screenshots."), True),
+            "Keep it real: no edited screenshots."), True, None),
         "tester-chat": (emb(
             "Welcome, testers!",
             "Thank you for helping test Last Glyph before launch. Chat about the test build "
-            f"here. Bugs go in <#{ch['bug-reports']}>, so nothing gets lost.", VIOLET), True),
+            f"here. Bugs go in <#{ch['bug-reports']}>, so nothing gets lost.", VIOLET), True, None),
     }
 
 
@@ -271,13 +321,17 @@ def build(gid, guild, me):
         print(f"  ! could not sort channels: {e}")
 
     print("\nPosts:")
-    for name, (msg, pin) in posts(ch).items():
+    for name, (msg, pin, files) in posts(ch, gid).items():
         mine = [m for m in api("GET", f"/channels/{ch[name]}/messages?limit=50")
                 if m["author"]["id"] == me["id"]]
-        if mine:
+        panel = bool(msg.get("flags", 0) & V2)
+        if any(bool(m.get("flags", 0) & V2) == panel for m in mine):
             print(f"  = #{name} already has the bot's post")
             continue
-        m = api("POST", f"/channels/{ch[name]}/messages", msg)
+        for old in mine:  # an older style of this post: replace it
+            api("DELETE", f"/channels/{ch[name]}/messages/{old['id']}")
+            print(f"  - #{name}: removed the bot's old post")
+        m = api("POST", f"/channels/{ch[name]}/messages", msg, files)
         print(f"  + #{name}")
         if pin:
             try:
