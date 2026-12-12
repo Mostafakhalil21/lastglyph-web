@@ -56,9 +56,12 @@ LAYOUT = [
     ]),
 ]
 
-# Discord's default channels in a new server: reuse them instead of leaving duplicates
-DEFAULT_RENAMES = {("general", 2): "Lounge"}
+# Discord's starter channels in a new server: reuse them instead of leaving duplicates
+DEFAULT_RENAMES = {("general", 2): "Lounge", ("lobby", 2): "Lounge",
+                   ("clips-and-highlights", 0): "screenshots"}
 DEFAULT_CATEGORIES = {"text channels", "voice channels"}
+# anything else left in a starter category moves here (voice rooms to VOICE, the rest to COMMUNITY)
+LEFTOVER_HOME = {2: "VOICE", 0: "COMMUNITY"}
 
 
 class ApiError(Exception):
@@ -211,14 +214,15 @@ def build(gid, guild, me):
         order.append(cat["id"])
         for name, ctype, topic in kids:
             c = next((c for c in channels if c["type"] == ctype and same(c["name"], name)), None)
-            if not c:  # reuse a default channel, e.g. the "General" voice channel becomes Lounge
-                old = next((o for (o, t), new in DEFAULT_RENAMES.items()
-                            if t == ctype and same(new, name)), None)
-                c = next((c for c in channels if old and c["type"] == ctype
-                          and same(c["name"], old)), None)
+            if not c:  # reuse a starter channel, e.g. the "Lobby" voice channel becomes Lounge
+                olds = [o for (o, t), new in DEFAULT_RENAMES.items()
+                        if t == ctype and same(new, name)]
+                c = next((c for o in olds for c in channels
+                          if c["type"] == ctype and same(c["name"], o)), None)
                 if c:
+                    old = c["name"]
                     c = api("PATCH", f"/channels/{c['id']}", {"name": name})
-                    print(f"    ~ renamed voice {old} to {name}")
+                    print(f"    ~ renamed {old} to {name}")
             if c and c.get("parent_id") != cat["id"]:
                 api("PATCH", f"/channels/{c['id']}",
                     {"parent_id": cat["id"], "permission_overwrites": ows})
@@ -237,8 +241,19 @@ def build(gid, guild, me):
             ch[name] = c["id"]
             order.append(c["id"])
 
-    # remove Discord's default categories once they are empty
+    # move other starter channels out of the starter categories, then remove those once empty
     channels = api("GET", f"/guilds/{gid}/channels")
+    starter = {c["id"] for c in channels
+               if c["type"] == 4 and c["name"].lower() in DEFAULT_CATEGORIES}
+    homes = {name: next(c for c in channels if c["type"] == 4 and same(c["name"], name))
+             for name in LEFTOVER_HOME.values()}
+    for c in channels:
+        if c.get("parent_id") in starter and c["type"] in LEFTOVER_HOME:
+            home = homes[LEFTOVER_HOME[c["type"]]]
+            api("PATCH", f"/channels/{c['id']}",
+                {"parent_id": home["id"], "permission_overwrites": []})
+            c["parent_id"] = home["id"]
+            print(f"    ~ moved {c['name']} into [{home['name']}]")
     for c in channels:
         if c["type"] == 4 and c["name"].lower() in DEFAULT_CATEGORIES \
                 and not any(k.get("parent_id") == c["id"] for k in channels):
