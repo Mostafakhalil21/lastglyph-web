@@ -8,13 +8,13 @@
     document.querySelectorAll('.rise').forEach(el => io.observe(el));
   }
 
-  // "COMING SOON" types itself like a word in the game, holds, glitches out and types again
+  // "AVAILABLE NOW" types itself like a word in the game, holds, glitches out and types again
   const soon = document.querySelector('.soon-txt');
   if (soon && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const word = soon.textContent, wait = ms => new Promise(r => setTimeout(r, ms));
     const line = document.createElement('span'), caret = document.createElement('b');
     soon.classList.add('typing');  // keeps the pill the full word's width while it types
-    soon.setAttribute('role', 'img');  // read as "Coming soon", not letter by letter
+    soon.setAttribute('role', 'img');  // read as "Available now", not letter by letter
     soon.replaceChildren(line);
     (async () => {
       for (;;) {

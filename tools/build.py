@@ -41,6 +41,8 @@ PLAY_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d=
             '<path fill="#00f076" d="m16.6 8.6-3.4 3.4-9.6-9.7c.4-.3 1-.4 1.6-.1z"/><path fill="#ff3a44" d="m16.6 15.4-11.4 6.4c-.6.3-1.2.2-1.6-.1l9.6-9.7z"/>'
             '<path fill="#ffd500" d="m20.3 10.6-3.7-2-3.4 3.4 3.4 3.4 3.7-2.1c1-.6 1-2.1 0-2.7z"/></svg>')
 
+APPLE_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.9 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.39-3.67zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.1 1.76-.96 2.8 1.01.08 2.05-.52 2.68-1.28z"/></svg>')
+
 
 def nice_date(iso):
     d = datetime.date.fromisoformat(iso)
@@ -145,7 +147,7 @@ def page(path, title, desc, body, mode="ambient", image="img/og.jpg", kind="webs
   <a class="brand" href="{root or './'}"><img src="{root}img/icon.png" alt="" width="38" height="38"><span>Last Glyph</span></a>
   <nav class="links" aria-label="Sections"><a href="{root}#game">Game</a><a href="{root}#trailer">Trailer</a><a href="{root}patch-notes/">Patch notes</a><a href="{root}devlog/">Devlog</a></nav>
   {discord_link}
-  {play_button()}
+  {store_button()}
 </div></header>
 <main id="main">
 {body}
@@ -164,6 +166,11 @@ def page(path, title, desc, body, mode="ambient", image="img/og.jpg", kind="webs
 
 def play_button(root=""):
     return f'<a class="play" href="{e(SITE["play"])}">{PLAY_SVG}<span><small>COMING SOON TO</small><b>Google Play</b></span></a>'
+
+
+def store_button(root=""):
+    return (f'<a class="play" href="{e(SITE["appstore"])}" target="_blank" rel="noopener">{APPLE_SVG}'
+            '<span><small>DOWNLOAD ON THE</small><b>App Store</b></span></a>')
 
 
 def patch_rows(notes):
@@ -192,9 +199,9 @@ def home():
     latest = PATCHES[0]
     body = f"""<section class="band hero"><div class="wrap">
   <h1><img class="logo" src="img/logo.png" alt="Last Glyph" width="900" height="508"></h1>
-  <p class="soon"><span class="soon-dot" aria-hidden="true"></span><span class="soon-txt" data-word="COMING SOON" aria-label="Coming soon">COMING SOON</span><span class="soon-sub">to Google Play</span></p>
+  <p class="soon"><span class="soon-dot" aria-hidden="true"></span><span class="soon-txt" data-word="AVAILABLE NOW" aria-label="Available now">AVAILABLE NOW</span><span class="soon-sub">on the App Store</span></p>
   <p class="tag">{e(SITE['tagline'])}</p>
-  <div class="ctas">{play_button()}<a class="ghost" href="#trailer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>Watch the trailer</a></div>
+  <div class="ctas">{store_button()}{play_button()}<a class="ghost" href="#trailer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>Watch the trailer</a></div>
   <div class="scrollhint"><i></i>Scroll to fly</div>
 </div></section>
 <div class="spacer"></div>
